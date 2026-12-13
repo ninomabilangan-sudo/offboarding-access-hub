@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Employee Offboarding Access Checklist Generator (Free)</title>
+<meta name="description" content="Free offboarding checklist generator for small businesses. Pick the apps your team uses and get a step-by-step list to revoke access when someone leaves."/>
+<style>
+:root{color-scheme:light;--ink:#1e293b;--muted:#475569;--line:#e2e8f0;--brand:#0369a1;--deep:#0c4a6e;--bg:#f8fafc;--card:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+.wrap{max-width:820px;margin:0 auto;padding:2rem 1.1rem 3rem}
+h1{font-size:1.8rem;color:var(--deep);line-height:1.2}
+h2{font-size:1.05rem;color:var(--deep);margin-bottom:.5rem}
+.lead{color:var(--muted);margin:.5rem 0 1.2rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.1rem;margin-bottom:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.4rem .9rem}
+label.opt{display:flex;gap:.45rem;align-items:center;font-size:.95rem;padding:.25rem 0}
+input[type=text],input[type=date]{width:100%;font:inherit;padding:.55rem .65rem;border:1px solid var(--line);border-radius:6px}
+.field{margin-bottom:.8rem}
+.field label{display:block;font-weight:600;font-size:.88rem;margin-bottom:.2rem}
+button{font:inherit;background:var(--brand);color:#fff;border:0;border-radius:6px;padding:.6rem 1.1rem;cursor:pointer;margin-right:.4rem;margin-top:.4rem}
+button.sec{background:var(--line);color:var(--ink)}
+textarea{width:100%;min-height:260px;font:inherit;font-size:.9rem;padding:.7rem;border:1px solid var(--line);border-radius:6px;margin-top:.5rem}
+.pages a{display:block;color:var(--brand);padding:.25rem 0}
+.small{font-size:.82rem;color:var(--muted)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Offboarding checklist: revoke access the same day someone leaves</h1>
+<p class="lead">Pick the apps your team uses, enter the employee's name and last day, and get a step-by-step checklist. Nothing you type is sent anywhere.</p>
+
+<div class="card">
+  <h2>1. Choose the apps they used</h2>
+  <div id="apps" class="grid"></div>
+</div>
+
+<div class="card">
+  <h2>2. Employee details</h2>
+  <div class="field"><label for="name">Employee name</label><input type="text" id="name" maxlength="80" placeholder="Jordan Lee"/></div>
+  <div class="field"><label for="last">Last working day</label><input type="date" id="last"/></div>
+  <div class="field"><label for="who">Who is completing this</label><input type="text" id="who" maxlength="80" placeholder="Your name"/></div>
+  <button id="gen">Generate checklist</button>
+  <p id="err" class="small hidden" style="color:#b91c1c;margin-top:.5rem"></p>
+</div>
+
+<div class="card hidden" id="outcard">
+  <h2>3. Your checklist</h2>
+  <textarea id="out" readonly></textarea>
+  <button class="sec" id="copy">Copy checklist</button>
+  <p class="small" style="margin-top:.6rem">Keep a copy in your ticket or HR file. Menu names in each app change over time, so use the app pages below for the current steps.</p>
+</div>
+
+<div class="card">
+  <h2>App-by-app guides</h2>
+  <div id="pages" class="pages"></div>
+</div>
+</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  fetch("data/apps.json", {cache:"no-cache"}).then(function(r){ return r.json(); }).then(function(apps){
+    var box = $("apps"), pages = $("pages");
+    apps.forEach(function(a){
+      var l = document.createElement("label"); l.className = "opt";
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.value = a.slug;
+      l.appendChild(cb); l.appendChild(document.createTextNode(a.name));
+      box.appendChild(l);
+      var link = document.createElement("a"); link.href = "apps/" + a.slug + ".html"; link.textContent = "How to offboard from " + a.name;
+      pages.appendChild(link);
+    });
+    $("gen").addEventListener("click", function(){
+      var chosen = [].slice.call(box.querySelectorAll("input:checked")).map(function(cb){
+        return apps.filter(function(a){ return a.slug === cb.value; })[0];
+      });
+      var name = $("name").value.trim();
+      if(!name){ showErr("Enter the employee name."); return; }
+      if(!chosen.length){ showErr("Choose at least one app."); return; }
+      showErr("");
+      var last = $("last").value || "[last working day]";
+      var lines = ["Offboarding access checklist", "Employee: " + name, "Last working day: " + last, "Completed by: " + ($("who").value.trim() || "[name]"), ""];
+      lines.push("Complete on or before the last working day, and record each item as done.", "");
+      chosen.forEach(function(a, i){
+        lines.push((i + 1) + ". " + a.name);
+        a.steps.forEach(function(s){ lines.push("   [ ] " + s); });
+        lines.push("");
+      });
+      lines.push("Final check: confirm no shared passwords, keys, or devices remain with the former employee.");
+      $("out").value = lines.join("\n");
+      $("outcard").classList.remove("hidden");
+    });
+    $("copy").addEventListener("click", function(){
+      var t = $("out").value; var b = this;
+      if(navigator.clipboard){ navigator.clipboard.writeText(t).then(function(){ b.textContent = "Copied"; }); }
+      else { $("out").select(); }
+    });
+  }).catch(function(){ showErr("The app list could not load. Try again later."); });
+  function showErr(m){ var e = $("err"); e.textContent = m; e.classList.toggle("hidden", !m); }
+})();
+</script>
+</body>
+</html>

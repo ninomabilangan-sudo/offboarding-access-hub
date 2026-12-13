@@ -1,0 +1,48 @@
+[
+  {
+    "slug": "microsoft-365",
+    "name": "Microsoft 365",
+    "steps": [
+      "Block sign-in: Microsoft 365 admin center, Users, Active users, select the user, Block sign-in",
+      "Reset the password and sign out all sessions",
+      "Convert the mailbox to a shared mailbox if mail must stay accessible, so the license can be removed",
+      "Set an out-of-office reply or forwarding, if your policy allows it",
+      "Remove the user from Teams, SharePoint, and security groups",
+      "Transfer OneDrive files to a manager before deleting the account",
+      "Remove licenses after the mailbox and OneDrive are secured",
+      "Remove the user from the admin roles, if they had any"
+    ]
+  },
+  {
+    "slug": "google-workspace",
+    "name": "Google Workspace",
+    "steps": [
+      "Suspend the user: Google Admin console, Directory, Users, select the user, Suspend",
+      "Sign out the user from all devices",
+      "Transfer Drive files and Calendar ownership to a manager (Admin console, Data transfer)",
+      "Set up Gmail delegation or an auto-reply, if your policy allows it",
+      "Remove the user from groups and shared drives",
+      "Delete the account only after the data transfer is complete"
+    ]
+  },
+  {
+    "slug": "slack",
+    "name": "Slack",
+    "steps": [
+      "Deactivate the account: Settings, Manage members, find the member, Deactivate account",
+      "Transfer ownership of any channels they created or manage",
+      "Remove them from any shared channels and integrations they installed",
+      "Review and revoke any apps or bots they connected under their name"
+    ]
+  },
+  {
+    "slug": "quickbooks-online",
+    "name": "QuickBooks Online",
+    "steps": [
+      "Remove the user: Settings (gear icon), Manage users, select the user, Remove",
+      "Change any admin rights to a current owner before removing the user",
+      "Review bank feeds and payment links they set up or managed",
+      "Change passwords for any bank or payment accounts they had access to"
+    ]
+  }
+]
